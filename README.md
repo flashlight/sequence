@@ -67,13 +67,21 @@ vcpkg install "flashlight-sequence[cuda,openmp]" # with both!
 Given a simple `project.cpp` file that includes and links to Flashlight Sequence:
 ```c++
 #include <iostream>
+#include <vector>
 
 #include <flashlight/lib/sequence/criterion/cpu/ViterbiPath.h>
 
 int main() {
-  auto res = fl::lib::cpu::ViterbiPath<float>::compute(...);
+  using ViterbiPath = fl::lib::cpu::ViterbiPath<float>;
+  const int B = 1, T = 3, N = 2; // batch size, input length, dictionary size
+  std::vector<float> input = {0, 1, 1, 0, 0, 1}; // [B][T][N] input frames
+  std::vector<float> trans(N * N, 0); // [N][N] transition matrix
+  std::vector<int> res(B * T); // [B][T] (out) Viterbi path
+  std::vector<char> workspace(ViterbiPath::getWorkspaceSize(B, T, N));
+  ViterbiPath::compute(
+      B, T, N, input.data(), trans.data(), res.data(), workspace.data());
   std::cout << "ViterbiPath result[0] " << res[0] << std::endl;
- return 0;
+  return 0;
 }
 ```
 
